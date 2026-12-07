@@ -100,20 +100,21 @@ public final class BrewBookScreen extends Screen {
         graphics.fill(x - 2, y - 2, x + PANEL_WIDTH + 2, y + PANEL_HEIGHT + 2, 0xFF46545A);
         graphics.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xFFD8D6CB);
         graphics.fill(x + 2, y + 2, x + PANEL_WIDTH - 2, y + PANEL_HEIGHT - 2, 0xFFF4F1E8);
-        graphics.fill(x + 4, y + 4, x + PANEL_WIDTH - 4, y + 27, 0xFF71847C);\n        graphics.fill(x + 4, y + 27, x + PANEL_WIDTH - 4, y + 29, 0xFFB8C5B9);
+        graphics.fill(x + 4, y + 4, x + PANEL_WIDTH - 4, y + 27, 0xFF71847C);
+        graphics.fill(x + 4, y + 27, x + PANEL_WIDTH - 4, y + 29, 0xFFB8C5B9);
         graphics.centeredText(font, title, width / 2, y + 11, 0xFFFFFFFF);
-        graphics.text(font, "Search by potion name or ingredient", x + 18, y + 29, 0xFF404040, false);
+        graphics.text(font, "Search by potion name or ingredient", x + 18, y + 29, 0xFF52615B, false);
 
         List<Recipe> results = filteredRecipes();
         int maxPage = Math.max(0, (results.size() - 1) / PAGE_SIZE);
         page = Math.max(0, Math.min(page, maxPage));
 
         String countText = results.size() + (results.size() == 1 ? " recipe found" : " recipes found");
-        graphics.text(font, countText, x + 18, y + 61, 0xFF555555, false);
+        graphics.text(font, countText, x + 18, y + 61, 0xFF68736C, false);
 
         if (results.isEmpty()) {
-            graphics.centeredText(font, Component.literal("No matching recipes"), width / 2, y + 120, 0xFF404040);
-            graphics.centeredText(font, Component.literal("Try another potion or ingredient."), width / 2, y + 134, 0xFF666666);
+            graphics.centeredText(font, Component.literal("No matching recipes"), width / 2, y + 120, 0xFF3E4B45);
+            graphics.centeredText(font, Component.literal("Try another potion or ingredient."), width / 2, y + 134, 0xFF748078);
         } else {
             int start = page * PAGE_SIZE;
             int end = Math.min(start + PAGE_SIZE, results.size());
@@ -150,7 +151,7 @@ public final class BrewBookScreen extends Screen {
         }
 
         graphics.text(font, "Page " + (page + 1) + " of " + (maxPage + 1), x + 151, y + PANEL_HEIGHT - 21,
-                0xFF555555, false);
+                0xFF68736C, false);
 
         // Render widgets last so the search bar and navigation buttons are not covered by the panel.
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
