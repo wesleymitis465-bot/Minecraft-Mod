@@ -97,7 +97,7 @@ public final class BrewBookScreen extends Screen {
     }
 
     private static Component cleanText(String value) {
-        return Component.literal(value).withStyle(style -> style.withFont(MONTSERRAT_FONT));
+        return Component.literal(value).withStyle(style -> style.withFont(MONTSERRAT_FONT).withBold(true));
     }
 
     private void drawText(GuiGraphicsExtractor graphics, String value, int x, int y, int color, boolean shadow) {
@@ -135,7 +135,7 @@ public final class BrewBookScreen extends Screen {
         graphics.fill(x + 2, y + 2, x + PANEL_WIDTH - 2, y + PANEL_HEIGHT - 2, 0xFFF8F6EE);
         graphics.fill(x + 4, y + 4, x + PANEL_WIDTH - 4, y + 27, 0xFF465B52);
         graphics.fill(x + 4, y + 27, x + PANEL_WIDTH - 4, y + 29, 0xFFB8C5B9);
-        graphics.centeredText(font, title.copy().withStyle(style -> style.withFont(MONTSERRAT_FONT)), width / 2, y + 11, 0xFFFFFFFF);
+        graphics.centeredText(font, title.copy().withStyle(style -> style.withFont(MONTSERRAT_FONT).withBold(true)), width / 2, y + 11, 0xFFFFFFFF);
         drawText(graphics, "Search by potion name or ingredient", x + 18, y + 29, 0xFF080D09, false);
 
         List<Recipe> results = filteredRecipes();
