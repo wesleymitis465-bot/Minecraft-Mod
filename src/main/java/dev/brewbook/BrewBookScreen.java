@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.Locale;
@@ -91,6 +92,14 @@ public final class BrewBookScreen extends Screen {
         Minecraft.getInstance().gui.setScreen(parent);
     }
 
+    private static Component cleanText(String value) {
+        return Component.literal(value).withStyle(style -> style.withFont(Identifier.of("minecraft", "uniform")));
+    }
+
+    private void drawText(GuiGraphicsExtractor graphics, String value, int x, int y, int color, boolean shadow) {
+        graphics.text(font, cleanText(value), x, y, color, shadow);
+    }
+
     private void drawWrappedText(GuiGraphicsExtractor graphics, String value, int x, int y,
                                  int maxWidth, int color, int maxLines) {
         String remaining = value;
@@ -104,7 +113,7 @@ public final class BrewBookScreen extends Screen {
                 int lastSpace = line.lastIndexOf(' ');
                 if (lastSpace > 0) line = line.substring(0, lastSpace);
             }
-            graphics.text(font, line, x, lineY, color, false);
+            drawText(graphics, line, x, lineY, color, false);
             remaining = remaining.substring(line.length()).stripLeading();
             lineY += 12;
             lines++;
@@ -122,19 +131,19 @@ public final class BrewBookScreen extends Screen {
         graphics.fill(x + 2, y + 2, x + PANEL_WIDTH - 2, y + PANEL_HEIGHT - 2, 0xFFF8F6EE);
         graphics.fill(x + 4, y + 4, x + PANEL_WIDTH - 4, y + 27, 0xFF465B52);
         graphics.fill(x + 4, y + 27, x + PANEL_WIDTH - 4, y + 29, 0xFFB8C5B9);
-        graphics.centeredText(font, title, width / 2, y + 11, 0xFFFFFFFF);
-        graphics.text(font, "Search by potion name or ingredient", x + 18, y + 29, 0xFF17211B, false);
+        graphics.centeredText(font, title.copy().withStyle(style -> style.withFont(Identifier.of("minecraft", "uniform"))), width / 2, y + 11, 0xFFFFFFFF);
+        drawText(graphics, "Search by potion name or ingredient", x + 18, y + 29, 0xFF17211B, false);
 
         List<Recipe> results = filteredRecipes();
         int maxPage = Math.max(0, (results.size() - 1) / PAGE_SIZE);
         page = Math.max(0, Math.min(page, maxPage));
 
         String countText = results.size() + (results.size() == 1 ? " recipe found" : " recipes found");
-        graphics.text(font, countText, x + 18, y + 61, 0xFF26332B, false);
+        drawText(graphics, countText, x + 18, y + 61, 0xFF26332B, false);
 
         if (results.isEmpty()) {
-            graphics.centeredText(font, Component.literal("No matching recipes"), width / 2, y + 150, 0xFF172018);
-            graphics.centeredText(font, Component.literal("Try another potion or ingredient."), width / 2, y + 168, 0xFF3D5145);
+            graphics.centeredText(font, cleanText("No matching recipes"), width / 2, y + 150, 0xFF172018);
+            graphics.centeredText(font, cleanText("Try another potion or ingredient."), width / 2, y + 168, 0xFF3D5145);
         } else {
             int startIndex = page * PAGE_SIZE;
             int endIndex = Math.min(startIndex + PAGE_SIZE, results.size());
@@ -146,8 +155,8 @@ public final class BrewBookScreen extends Screen {
                 graphics.fill(x + 13, cardY + 1, x + PANEL_WIDTH - 13, cardY + 111, 0xFFFFFFFF);
                 graphics.fill(x + 13, cardY + 1, x + 16, cardY + 111, 0xFF587466);
 
-                graphics.text(font, recipe.name() + " Potion", x + 23, cardY + 7, 0xFF101A14, true);
-                graphics.text(font, "Ingredient: " + recipe.ingredient(), x + 23, cardY + 23, 0xFF172018, false);
+                drawText(graphics, recipe.name() + " Potion", x + 23, cardY + 7, 0xFF101A14, true);
+                drawText(graphics, "Ingredient: " + recipe.ingredient(), x + 23, cardY + 23, 0xFF172018, false);
 
                 String baseLine = recipe.base().equals("Water Bottle")
                         ? "Water Bottle + " + recipe.ingredient() + " -> Weakness"
@@ -170,7 +179,7 @@ public final class BrewBookScreen extends Screen {
             }
         }
 
-        graphics.text(font, "Page " + (page + 1) + " of " + (maxPage + 1), x + 151, y + PANEL_HEIGHT - 21,
+        drawText(graphics, "Page " + (page + 1) + " of " + (maxPage + 1), x + 151, y + PANEL_HEIGHT - 21,
                 0xFF3B4741, false);
 
         // Render widgets last so the search bar and navigation buttons are not covered by the panel.
