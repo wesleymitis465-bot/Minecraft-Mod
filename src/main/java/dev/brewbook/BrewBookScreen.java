@@ -159,7 +159,9 @@ public final class BrewBookScreen extends Screen {
                 graphics.fill(x + 13, cardY + 1, x + PANEL_WIDTH - 13, cardY + 111, 0xFFFFFFFF);
                 graphics.fill(x + 13, cardY + 1, x + 16, cardY + 111, 0xFF587466);
 
-                drawText(graphics, recipe.name() + " Potion", x + 23, cardY + 7, 0xFF050805, true);
+                graphics.text(font, Component.literal(recipe.name() + " Potion")
+                        .withStyle(style -> style.withFont(MONTSERRAT_FONT)),
+                        x + 23, cardY + 7, 0xFF050805, true);
                 drawText(graphics, "Ingredient: " + recipe.ingredient(), x + 23, cardY + 23, 0xFF172018, false);
 
                 String baseLine = recipe.base().equals("Water Bottle")
