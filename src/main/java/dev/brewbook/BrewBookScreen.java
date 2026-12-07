@@ -6,6 +6,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.Locale;
@@ -45,6 +47,9 @@ public final class BrewBookScreen extends Screen {
         new Recipe("Wind Charging", "Breeze Rod", "Awkward Potion", "No standard modifier", "No stronger version", "Added in the 1.21 update line.")
     );
 
+    private static final FontDescription MONTSERRAT_FONT = new FontDescription.Resource(
+            Identifier.fromNamespaceAndPath("brewbook", "montserrat"));
+
     private static final int PAGE_SIZE = 2;
     private static final int PANEL_WIDTH = 460;
     private static final int PANEL_HEIGHT = 360;
@@ -68,21 +73,21 @@ public final class BrewBookScreen extends Screen {
         int y = top();
 
         searchBox = addRenderableWidget(new EditBox(font, x + 18, y + 36, PANEL_WIDTH - 36, 22,
-                Component.literal("Search potions or ingredients")));
+                Component.literal("Search potions or ingredients").withStyle(style -> style.withFont(MONTSERRAT_FONT))));
         searchBox.setMaxLength(64);
-        searchBox.setHint(Component.literal("Search potion or ingredient..."));
+        searchBox.setHint(Component.literal("Search potion or ingredient...").withStyle(style -> style.withFont(MONTSERRAT_FONT)));
         searchBox.setResponder(value -> page = 0);
 
-        addRenderableWidget(Button.builder(Component.literal("Previous"), button -> {
+        addRenderableWidget(Button.builder(cleanText("Previous"), button -> {
             page = Math.max(0, page - 1);
         }).bounds(x + 16, y + PANEL_HEIGHT - 27, 68, 20).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Next"), button -> {
+        addRenderableWidget(Button.builder(cleanText("Next"), button -> {
             int maxPage = Math.max(0, (filteredRecipes().size() - 1) / PAGE_SIZE);
             page = Math.min(maxPage, page + 1);
         }).bounds(x + 90, y + PANEL_HEIGHT - 27, 48, 20).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
+        addRenderableWidget(Button.builder(cleanText("Done"), button -> onClose())
                 .bounds(x + PANEL_WIDTH - 78, y + PANEL_HEIGHT - 27, 62, 20).build());
     }
 
@@ -92,7 +97,7 @@ public final class BrewBookScreen extends Screen {
     }
 
     private static Component cleanText(String value) {
-        return Component.literal(value);
+        return Component.literal(value).withStyle(style -> style.withFont(MONTSERRAT_FONT));
     }
 
     private void drawText(GuiGraphicsExtractor graphics, String value, int x, int y, int color, boolean shadow) {
@@ -130,7 +135,7 @@ public final class BrewBookScreen extends Screen {
         graphics.fill(x + 2, y + 2, x + PANEL_WIDTH - 2, y + PANEL_HEIGHT - 2, 0xFFF8F6EE);
         graphics.fill(x + 4, y + 4, x + PANEL_WIDTH - 4, y + 27, 0xFF465B52);
         graphics.fill(x + 4, y + 27, x + PANEL_WIDTH - 4, y + 29, 0xFFB8C5B9);
-        graphics.centeredText(font, title, width / 2, y + 11, 0xFFFFFFFF);
+        graphics.centeredText(font, title.copy().withStyle(style -> style.withFont(MONTSERRAT_FONT)), width / 2, y + 11, 0xFFFFFFFF);
         drawText(graphics, "Search by potion name or ingredient", x + 18, y + 29, 0xFF17211B, false);
 
         List<Recipe> results = filteredRecipes();
