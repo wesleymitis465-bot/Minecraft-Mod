@@ -1,7 +1,7 @@
 package dev.brewbook;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -43,18 +43,21 @@ public final class BrewBookScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 18, 0xFFFFFF);
-        graphics.drawCenteredString(font, Component.literal("Base ingredient: Nether Wart (except Weakness)"), width / 2, 38, 0xD8C7A2);
-        graphics.drawCenteredString(font, Component.literal("Add Blaze Powder as fuel to power the Brewing Stand."), width / 2, 52, 0xD8C7A2);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+
+        graphics.centeredText(font, title, width / 2, 18, 0xFFFFFFFF);
+        graphics.centeredText(font,
+                Component.literal("Base ingredient: Nether Wart (except Weakness)"),
+                width / 2, 38, 0xFFD8C7A2);
+        graphics.centeredText(font,
+                Component.literal("Add Blaze Powder as fuel to power the Brewing Stand."),
+                width / 2, 52, 0xFFD8C7A2);
 
         int y = 78;
         for (String recipe : RECIPES) {
-            graphics.drawString(font, Component.literal("• " + recipe), width / 2 - 145, y, 0xFFFFFF);
+            graphics.text(font, "• " + recipe, width / 2 - 145, y, 0xFFFFFFFF, false);
             y += 16;
         }
-
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 }
