@@ -49,6 +49,8 @@ public final class BrewBookScreen extends Screen {
 
     private static final FontDescription MONTSERRAT_FONT = new FontDescription.Resource(
             Identifier.fromNamespaceAndPath("brewbook", "montserrat"));
+    private static final FontDescription MONTSERRAT_MEDIUM_FONT = new FontDescription.Resource(
+            Identifier.fromNamespaceAndPath("brewbook", "montserrat_medium"));
 
     private static final int PAGE_SIZE = 2;
     private static final int PANEL_WIDTH = 460;
@@ -160,7 +162,7 @@ public final class BrewBookScreen extends Screen {
                 graphics.fill(x + 13, cardY + 1, x + 16, cardY + 111, 0xFF587466);
 
                 graphics.text(font, Component.literal(recipe.name() + " Potion")
-                        .withStyle(style -> style.withFont(MONTSERRAT_FONT)),
+                        .withStyle(style -> style.withFont(MONTSERRAT_MEDIUM_FONT)),
                         x + 23, cardY + 7, 0xFF050805, true);
                 drawText(graphics, "Ingredient: " + recipe.ingredient(), x + 23, cardY + 23, 0xFF172018, false);
 
