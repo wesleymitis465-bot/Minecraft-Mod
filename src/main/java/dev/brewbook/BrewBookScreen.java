@@ -35,23 +35,27 @@ public final class BrewBookScreen extends Screen {
         new Recipe("Water Breathing", "Pufferfish", "Awkward Potion", "Redstone: 8:00", "No stronger version", "Allows breathing underwater."),
         new Recipe("Slow Falling", "Phantom Membrane", "Awkward Potion", "Redstone: 4:00", "No stronger version", "Redstone extends the duration."),
         new Recipe("Poison", "Spider Eye", "Awkward Potion", "Redstone: 1:30", "Glowstone: Poison II (0:21)", "Fermented Spider Eye turns Poison into Harming."),
-        new Recipe("Weakness", "Fermented Spider Eye", "Water Bottle", "Redstone: 4:00", "No stronger version", "This is the exception: it brews directly from a Water Bottle, without Nether Wart."),
-        new Recipe("Harming", "Fermented Spider Eye", "Healing Potion or Poison Potion", "No duration extension", "Glowstone: Harming II (stronger instant effect)", "First brew Healing or Poison, then add Fermented Spider Eye."),
+        new Recipe("Weakness", "Fermented Spider Eye", "Water Bottle", "Redstone: 4:00", "No stronger version", "This brews directly from a Water Bottle, without Nether Wart."),
+        new Recipe("Harming", "Fermented Spider Eye", "Healing Potion or Poison Potion", "No duration extension", "Glowstone: Harming II", "First brew Healing or Poison, then add Fermented Spider Eye."),
         new Recipe("Slowness", "Fermented Spider Eye", "Swiftness Potion or Leaping Potion", "Redstone: 4:00", "Glowstone: Slowness IV (0:20)", "First brew Swiftness or Leaping, then add Fermented Spider Eye."),
-        new Recipe("Turtle Master", "Turtle Shell", "Awkward Potion", "Redstone: 0:40", "Glowstone: stronger effects (0:20)", "Applies Slowness and Resistance."),
-        new Recipe("Slow Falling", "Phantom Membrane", "Awkward Potion", "Redstone: 4:00", "No stronger version", "Use Phantom Membrane after Nether Wart."),
+        new Recipe("Turtle Master", "Turtle Shell", "Awkward Potion", "Redstone: 0:40", "Glowstone: stronger effects", "Applies Slowness and Resistance."),
         new Recipe("Oozing", "Slime Block", "Awkward Potion", "No standard modifier", "No stronger version", "Added in the 1.21 update line."),
         new Recipe("Weaving", "Cobweb", "Awkward Potion", "No standard modifier", "No stronger version", "Added in the 1.21 update line."),
         new Recipe("Infestation", "Stone", "Awkward Potion", "No standard modifier", "No stronger version", "Added in the 1.21 update line."),
         new Recipe("Wind Charging", "Breeze Rod", "Awkward Potion", "No standard modifier", "No stronger version", "Added in the 1.21 update line.")
     );
 
-    private static final int PAGE_SIZE = 3;
+    private static final int PAGE_SIZE = 2;
+    private static final int PANEL_WIDTH = 340;
+    private static final int PANEL_HEIGHT = 230;
 
     public BrewBookScreen(Screen parent) {
         super(Component.literal("Brewing Recipe Book"));
         this.parent = parent;
     }
+
+    private int left() { return (width - PANEL_WIDTH) / 2; }
+    private int top() { return (height - PANEL_HEIGHT) / 2; }
 
     private List<Recipe> filteredRecipes() {
         String query = searchBox == null ? "" : searchBox.getValue().trim().toLowerCase(Locale.ROOT);
@@ -60,23 +64,22 @@ public final class BrewBookScreen extends Screen {
 
     @Override
     protected void init() {
-        searchBox = addRenderableWidget(new EditBox(font, width / 2 - 150, 42, 300, 20,
+        int x = left();
+        int y = top();
+        searchBox = addRenderableWidget(new EditBox(font, x + 18, y + 34, PANEL_WIDTH - 36, 20,
                 Component.literal("Search potions or ingredients")));
         searchBox.setMaxLength(64);
-        searchBox.setValue("");
-        searchBox.setHint(Component.literal("Search potion, effect, or ingredient..."));
+        searchBox.setHint(Component.literal("Search potion or ingredient..."));
 
-        addRenderableWidget(Button.builder(Component.literal("Previous"), button -> {
+        addRenderableWidget(Button.builder(Component.literal("<"), button -> {
             if (page > 0) page--;
-        }).bounds(width / 2 - 155, height - 34, 90, 20).build());
-
-        addRenderableWidget(Button.builder(Component.literal("Next"), button -> {
+        }).bounds(x + 18, y + PANEL_HEIGHT - 28, 42, 20).build());
+        addRenderableWidget(Button.builder(Component.literal(">"), button -> {
             int maxPage = Math.max(0, (filteredRecipes().size() - 1) / PAGE_SIZE);
             if (page < maxPage) page++;
-        }).bounds(width / 2 - 45, height - 34, 90, 20).build());
-
-        addRenderableWidget(Button.builder(Component.literal("Back"), button -> onClose())
-                .bounds(width / 2 + 65, height - 34, 90, 20).build());
+        }).bounds(x + 66, y + PANEL_HEIGHT - 28, 42, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
+                .bounds(x + PANEL_WIDTH - 78, y + PANEL_HEIGHT - 28, 60, 20).build());
     }
 
     @Override
@@ -88,53 +91,51 @@ public final class BrewBookScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        graphics.centeredText(font, title, width / 2, 14, 0xFFFFFFFF);
-        graphics.centeredText(font, Component.literal("Search by potion name or ingredient. Select a result by reading its full brew path."),
-                width / 2, 29, 0xFFD8C7A2);
-        graphics.text(font, "Brew fuel: Blaze Powder. Each step uses one ingredient in the top slot.", width / 2 - 230, 68, 0xFFFFD875, false);
+        int x = left();
+        int y = top();
+        // Vanilla-style light recipe-book panel with a dark outline and inset border.
+        graphics.fill(x - 2, y - 2, x + PANEL_WIDTH + 2, y + PANEL_HEIGHT + 2, 0xFF202020);
+        graphics.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xFFC6C6C6);
+        graphics.fill(x + 2, y + 2, x + PANEL_WIDTH - 2, y + PANEL_HEIGHT - 2, 0xFFF1F1F1);
+        graphics.fill(x + 4, y + 4, x + PANEL_WIDTH - 4, y + 24, 0xFF8B8B8B);
+        graphics.centeredText(font, title, width / 2, y + 9, 0xFFFFFFFF);
+        graphics.text(font, "Search recipes", x + 18, y + 25, 0xFF404040, false);
+        graphics.text(font, "Blaze Powder powers the brewing stand", x + 18, y + 59, 0xFF404040, false);
 
         List<Recipe> results = filteredRecipes();
         int maxPage = Math.max(0, (results.size() - 1) / PAGE_SIZE);
         page = Math.min(page, maxPage);
-        graphics.text(font, "Results: " + results.size() + "   Page " + (page + 1) + " / " + (maxPage + 1),
-                width / 2 - 230, 84, 0xFFB8D7FF, false);
+        graphics.text(font, "Recipes: " + results.size() + "   Page " + (page + 1) + "/" + (maxPage + 1),
+                x + 18, y + 73, 0xFF555555, false);
 
         int start = page * PAGE_SIZE;
         int end = Math.min(start + PAGE_SIZE, results.size());
         if (start >= end) {
-            graphics.centeredText(font, Component.literal("No matching recipes. Try another search."), width / 2, 125, 0xFFFFFFFF);
+            graphics.centeredText(font, Component.literal("No recipes found"), width / 2, y + 125, 0xFF404040);
             return;
         }
 
-        int y = 103;
+        int cardY = y + 88;
         for (int i = start; i < end; i++) {
             Recipe recipe = results.get(i);
-            graphics.text(font, recipe.name() + " Potion", width / 2 - 230, y, 0xFFFFFF55, false);
-            y += 14;
-            if (recipe.base().equals("Water Bottle")) {
-                graphics.text(font, "1. Water Bottle + " + recipe.ingredient() + " -> Weakness Potion", width / 2 - 220, y, 0xFFFFFFFF, false);
-            } else if (recipe.base().contains(" or ")) {
-                graphics.text(font, "1. Make " + recipe.base() + " from its own recipe.", width / 2 - 220, y, 0xFFFFFFFF, false);
-                y += 13;
-                graphics.text(font, "2. Add " + recipe.ingredient() + " -> " + recipe.name() + " Potion", width / 2 - 220, y, 0xFFFFFFFF, false);
-            } else if (recipe.name().equals("Invisibility")) {
-                graphics.text(font, "1. Water Bottle + Nether Wart -> Awkward Potion", width / 2 - 220, y, 0xFFFFFFFF, false);
-                y += 13;
-                graphics.text(font, "2. Awkward Potion + Golden Carrot -> Night Vision", width / 2 - 220, y, 0xFFFFFFFF, false);
-                y += 13;
-                graphics.text(font, "3. Night Vision + Fermented Spider Eye -> Invisibility", width / 2 - 220, y, 0xFFFFFFFF, false);
-            } else {
-                graphics.text(font, "1. Water Bottle + Nether Wart -> Awkward Potion", width / 2 - 220, y, 0xFFFFFFFF, false);
-                y += 13;
-                graphics.text(font, "2. Awkward Potion + " + recipe.ingredient() + " -> " + recipe.name() + " Potion", width / 2 - 220, y, 0xFFFFFFFF, false);
+            graphics.fill(x + 12, cardY, x + PANEL_WIDTH - 12, cardY + 58, 0xFFD0D0D0);
+            graphics.fill(x + 13, cardY + 1, x + PANEL_WIDTH - 13, cardY + 57, 0xFFFFFFFF);
+            graphics.text(font, recipe.name() + " Potion", x + 20, cardY + 5, 0xFF303030, false);
+            String first = recipe.base().equals("Water Bottle")
+                    ? "1. Water Bottle + " + recipe.ingredient() + " -> Weakness"
+                    : "1. Water Bottle + Nether Wart -> Awkward";
+            String second = recipe.base().equals("Water Bottle")
+                    ? "2. Done"
+                    : "2. Awkward + " + recipe.ingredient() + " -> " + recipe.name();
+            if (recipe.name().equals("Invisibility")) {
+                second = "2. Brew Night Vision; then add Fermented Eye";
             }
-            y += 14;
-            graphics.text(font, "Variants: Drinkable = base potion | Splash = add Gunpowder", width / 2 - 220, y, 0xFF8FE3FF, false);
-            y += 13;
-            graphics.text(font, "Lingering = add Dragon's Breath to Splash | " + recipe.modifier(), width / 2 - 220, y, 0xFF8FE3FF, false);
-            y += 13;
-            graphics.text(font, recipe.stronger() + " | " + recipe.extra(), width / 2 - 220, y, 0xFFD8C7A2, false);
-            y += 22;
+            graphics.text(font, first, x + 20, cardY + 19, 0xFF404040, false);
+            graphics.text(font, second, x + 20, cardY + 31, 0xFF404040, false);
+            graphics.text(font, "Splash: Gunpowder  |  Lingering: Dragon's Breath", x + 20, cardY + 43, 0xFF405B70, false);
+            cardY += 64;
         }
+        graphics.text(font, "Drinkable is the base potion. " + results.get(start).modifier(),
+                x + 18, y + PANEL_HEIGHT - 43, 0xFF404040, false);
     }
 }
