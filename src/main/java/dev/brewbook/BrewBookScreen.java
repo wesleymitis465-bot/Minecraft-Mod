@@ -46,8 +46,8 @@ public final class BrewBookScreen extends Screen {
     );
 
     private static final int PAGE_SIZE = 2;
-    private static final int PANEL_WIDTH = 340;
-    private static final int PANEL_HEIGHT = 230;
+    private static final int PANEL_WIDTH = 460;
+    private static final int PANEL_HEIGHT = 360;
 
     public BrewBookScreen(Screen parent) {
         super(Component.literal("Brewing Recipe Book"));
@@ -67,7 +67,7 @@ public final class BrewBookScreen extends Screen {
         int x = left();
         int y = top();
 
-        searchBox = addRenderableWidget(new EditBox(font, x + 18, y + 36, PANEL_WIDTH - 36, 20,
+        searchBox = addRenderableWidget(new EditBox(font, x + 18, y + 36, PANEL_WIDTH - 36, 22,
                 Component.literal("Search potions or ingredients")));
         searchBox.setMaxLength(64);
         searchBox.setHint(Component.literal("Search potion or ingredient..."));
@@ -89,6 +89,26 @@ public final class BrewBookScreen extends Screen {
     @Override
     public void onClose() {
         Minecraft.getInstance().gui.setScreen(parent);
+    }
+
+    private void drawWrappedText(GuiGraphicsExtractor graphics, String value, int x, int y,
+                                 int maxWidth, int color, int maxLines) {
+        String remaining = value;
+        int lineY = y;
+        int lines = 0;
+        while (!remaining.isEmpty() && lines < maxLines) {
+            String line = font.plainSubstrByWidth(remaining, maxWidth);
+            if (line.isEmpty()) {
+                line = remaining.substring(0, 1);
+            } else if (line.length() < remaining.length()) {
+                int lastSpace = line.lastIndexOf(' ');
+                if (lastSpace > 0) line = line.substring(0, lastSpace);
+            }
+            graphics.text(font, line, x, lineY, color, false);
+            remaining = remaining.substring(line.length()).stripLeading();
+            lineY += 12;
+            lines++;
+        }
     }
 
     @Override
@@ -113,20 +133,21 @@ public final class BrewBookScreen extends Screen {
         graphics.text(font, countText, x + 18, y + 61, 0xFF26332B, false);
 
         if (results.isEmpty()) {
-            graphics.centeredText(font, Component.literal("No matching recipes"), width / 2, y + 120, 0xFF101A14);
-            graphics.centeredText(font, Component.literal("Try another potion or ingredient."), width / 2, y + 134, 0xFF26332B);
+            graphics.centeredText(font, Component.literal("No matching recipes"), width / 2, y + 150, 0xFF172018);
+            graphics.centeredText(font, Component.literal("Try another potion or ingredient."), width / 2, y + 168, 0xFF3D5145);
         } else {
-            int start = page * PAGE_SIZE;
-            int end = Math.min(start + PAGE_SIZE, results.size());
-            int cardY = y + 76;
+            int startIndex = page * PAGE_SIZE;
+            int endIndex = Math.min(startIndex + PAGE_SIZE, results.size());
+            int cardY = y + 80;
 
-            for (int i = start; i < end; i++) {
+            for (int i = startIndex; i < endIndex; i++) {
                 Recipe recipe = results.get(i);
-                graphics.fill(x + 12, cardY, x + PANEL_WIDTH - 12, cardY + 55, 0xFFD1D6CF);
-                graphics.fill(x + 13, cardY + 1, x + PANEL_WIDTH - 13, cardY + 54, 0xFFFFFFFF);
+                graphics.fill(x + 12, cardY, x + PANEL_WIDTH - 12, cardY + 112, 0xFFD4D9D1);
+                graphics.fill(x + 13, cardY + 1, x + PANEL_WIDTH - 13, cardY + 111, 0xFFFFFFFF);
+                graphics.fill(x + 13, cardY + 1, x + 16, cardY + 111, 0xFF587466);
 
-                graphics.text(font, recipe.name() + " Potion", x + 20, cardY + 5, 0xFF101A14, true);
-                graphics.text(font, "Ingredient: " + recipe.ingredient(), x + 20, cardY + 18, 0xFF26312C, false);
+                graphics.text(font, recipe.name() + " Potion", x + 23, cardY + 7, 0xFF101A14, true);
+                graphics.text(font, "Ingredient: " + recipe.ingredient(), x + 23, cardY + 23, 0xFF172018, false);
 
                 String baseLine = recipe.base().equals("Water Bottle")
                         ? "Water Bottle + " + recipe.ingredient() + " -> Weakness"
@@ -138,16 +159,15 @@ public final class BrewBookScreen extends Screen {
                 } else if (recipe.name().equals("Slowness")) {
                     baseLine = "Swiftness/Leaping + Fermented Spider Eye -> Slowness";
                 }
-                graphics.text(font, baseLine, x + 20, cardY + 31, 0xFF26312C, false);
-                graphics.text(font, "Splash: Gunpowder  |  Lingering: Dragon's Breath",
-                        x + 20, cardY + 43, 0xFF203E43, true);
-                cardY += 59;
+                drawWrappedText(graphics, baseLine, x + 23, cardY + 38, PANEL_WIDTH - 48, 0xFF26352C, 2);
+                drawWrappedText(graphics, "Splash: Gunpowder  |  Lingering: Dragon's Breath",
+                        x + 23, cardY + 60, PANEL_WIDTH - 48, 0xFF244C50, 1);
+                drawWrappedText(graphics, recipe.modifier() + "  |  " + recipe.stronger(),
+                        x + 23, cardY + 75, PANEL_WIDTH - 48, 0xFF26352C, 2);
+                drawWrappedText(graphics, recipe.extra(), x + 23, cardY + 96,
+                        PANEL_WIDTH - 48, 0xFF46564C, 1);
+                cardY += 118;
             }
-
-            Recipe current = results.get(start);
-            String modifierLine = current.modifier() + "  |  " + current.stronger();
-            String displayLine = font.plainSubstrByWidth(modifierLine, PANEL_WIDTH - 36);
-            graphics.text(font, displayLine, x + 18, y + 195, 0xFF26312C, false);
         }
 
         graphics.text(font, "Page " + (page + 1) + " of " + (maxPage + 1), x + 151, y + PANEL_HEIGHT - 21,
