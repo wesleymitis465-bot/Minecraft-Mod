@@ -11,3 +11,6 @@ The GitHub Actions workflow builds the mod with Java 25 and Gradle 9.5.1. The re
 Open a vanilla Brewing Stand and press **B** to open the recipe reference. Press **Esc** to return to the Brewing Stand.
 
 Requires Fabric Loader and Fabric API for Minecraft 26.2.
+
+
+The BrewBook recipe screen bundles the Montserrat variable font under the SIL Open Font License (OFL-1.1).
