@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "brewbook",
+  "version": "${version}",
+  "name": "BrewBook",
+  "description": "A recipe reference opened directly from the vanilla Brewing Stand.",
+  "authors": ["BrewBook"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.brewbook.BrewBookClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
