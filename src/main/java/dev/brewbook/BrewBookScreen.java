@@ -97,10 +97,10 @@ public final class BrewBookScreen extends Screen {
         int y = top();
 
         // Draw the panel first so the search field and buttons remain visible above it.
-        graphics.fill(x - 2, y - 2, x + PANEL_WIDTH + 2, y + PANEL_HEIGHT + 2, 0xFF202020);
-        graphics.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xFFC6C6C6);
-        graphics.fill(x + 2, y + 2, x + PANEL_WIDTH - 2, y + PANEL_HEIGHT - 2, 0xFFF1F1F1);
-        graphics.fill(x + 4, y + 4, x + PANEL_WIDTH - 4, y + 27, 0xFF8B8B8B);
+        graphics.fill(x - 2, y - 2, x + PANEL_WIDTH + 2, y + PANEL_HEIGHT + 2, 0xFF46545A);
+        graphics.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xFFD8D6CB);
+        graphics.fill(x + 2, y + 2, x + PANEL_WIDTH - 2, y + PANEL_HEIGHT - 2, 0xFFF4F1E8);
+        graphics.fill(x + 4, y + 4, x + PANEL_WIDTH - 4, y + 27, 0xFF71847C);\n        graphics.fill(x + 4, y + 27, x + PANEL_WIDTH - 4, y + 29, 0xFFB8C5B9);
         graphics.centeredText(font, title, width / 2, y + 11, 0xFFFFFFFF);
         graphics.text(font, "Search by potion name or ingredient", x + 18, y + 29, 0xFF404040, false);
 
@@ -121,11 +121,11 @@ public final class BrewBookScreen extends Screen {
 
             for (int i = start; i < end; i++) {
                 Recipe recipe = results.get(i);
-                graphics.fill(x + 12, cardY, x + PANEL_WIDTH - 12, cardY + 55, 0xFFB8B8B8);
-                graphics.fill(x + 13, cardY + 1, x + PANEL_WIDTH - 13, cardY + 54, 0xFFFFFFFF);
+                graphics.fill(x + 12, cardY, x + PANEL_WIDTH - 12, cardY + 55, 0xFFD1D6CF);
+                graphics.fill(x + 13, cardY + 1, x + PANEL_WIDTH - 13, cardY + 54, 0xFFFAF9F3);
 
-                graphics.text(font, recipe.name() + " Potion", x + 20, cardY + 5, 0xFF303030, false);
-                graphics.text(font, "Ingredient: " + recipe.ingredient(), x + 20, cardY + 18, 0xFF404040, false);
+                graphics.text(font, recipe.name() + " Potion", x + 20, cardY + 5, 0xFF30423A, true);
+                graphics.text(font, "Ingredient: " + recipe.ingredient(), x + 20, cardY + 18, 0xFF52615B, false);
 
                 String baseLine = recipe.base().equals("Water Bottle")
                         ? "Water Bottle + " + recipe.ingredient() + " -> Weakness"
@@ -137,16 +137,16 @@ public final class BrewBookScreen extends Screen {
                 } else if (recipe.name().equals("Slowness")) {
                     baseLine = "Swiftness/Leaping + Fermented Spider Eye -> Slowness";
                 }
-                graphics.text(font, baseLine, x + 20, cardY + 31, 0xFF404040, false);
+                graphics.text(font, baseLine, x + 20, cardY + 31, 0xFF52615B, false);
                 graphics.text(font, "Splash: Gunpowder  |  Lingering: Dragon's Breath",
-                        x + 20, cardY + 43, 0xFF405B70, false);
+                        x + 20, cardY + 43, 0xFF587A83, false);
                 cardY += 59;
             }
 
             Recipe current = results.get(start);
             String modifierLine = current.modifier() + "  |  " + current.stronger();
             String displayLine = font.plainSubstrByWidth(modifierLine, PANEL_WIDTH - 36);
-            graphics.text(font, displayLine, x + 18, y + 195, 0xFF404040, false);
+            graphics.text(font, displayLine, x + 18, y + 195, 0xFF52615B, false);
         }
 
         graphics.text(font, "Page " + (page + 1) + " of " + (maxPage + 1), x + 151, y + PANEL_HEIGHT - 21,
